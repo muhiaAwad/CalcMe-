@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CalcMe</title>
+  <meta name="theme-color" content="#0f172a">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>CalcMe</h1>
+      <button id="theme-toggle" aria-label="Toggle theme">🌓</button>
+    </header>
+
+    <main class="grid">
+      <!-- 1. User Profile -->
+      <section class="card" id="profile-section">
+        <h2>Profile</h2>
+        <div class="profile-grid">
+          <div class="form-group">
+            <label for="weight">Weight (kg)</label>
+            <input type="number" id="weight" min="1" step="0.1">
+          </div>
+          <div class="form-group">
+            <label for="height">Height (cm)</label>
+            <input type="number" id="height" min="1">
+          </div>
+          <div class="form-group">
+            <label for="age">Age</label>
+            <input type="number" id="age" min="1">
+          </div>
+          <div class="form-group">
+            <label for="gender">Gender</label>
+            <select id="gender">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label for="activity">Activity Level</label>
+            <select id="activity">
+              <option value="1.2">Sedentary (1.2)</option>
+              <option value="1.375">Lightly Active (1.375)</option>
+              <option value="1.55">Moderately Active (1.55)</option>
+              <option value="1.725">Very Active (1.725)</option>
+              <option value="1.9">Extra Active (1.9)</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label for="goal">Goal</label>
+            <select id="goal">
+              <option value="lose">Lose Weight</option>
+              <option value="maintain">Maintain</option>
+              <option value="gain">Gain Weight</option>
+            </select>
+          </div>
+        </div>
+        <button id="calculate-calories" class="btn-primary btn-full">Calculate Calories</button>
+        <div class="form-group sleep-group">
+          <label for="sleep">Sleep (hours) <span class="optional">(optional)</span></label>
+          <input type="number" id="sleep" min="0" max="24" step="0.1">
+        </div>
+        <div class="profile-results">
+          <div class="profile-result-card">
+            <span class="profile-result-label">BMR</span>
+            <span class="profile-result-value" id="profile-bmr">—</span>
+          </div>
+          <div class="profile-result-card">
+            <span class="profile-result-label">TDEE</span>
+            <span class="profile-result-value" id="profile-tdee">—</span>
+          </div>
+          <div class="profile-result-card">
+            <span class="profile-result-label">Target</span>
+            <span class="profile-result-value" id="profile-target">—</span>
+          </div>
+          <div class="profile-result-card">
+            <span class="profile-result-label">Sleep</span>
+            <span class="profile-result-value" id="profile-sleep">—</span>
+          </div>
+        </div>
+        <div class="macro-calculator">
+          <div class="macro-header">
+            <span class="macro-calories">Target <strong id="macro-target">—</strong> kcal</span>
+            <div class="macro-presets">
+              <button class="macro-preset" data-p="30" data-c="40" data-f="30">Balanced</button>
+              <button class="macro-preset" data-p="40" data-c="35" data-f="25">High Protein</button>
+              <button class="macro-preset" data-p="35" data-c="25" data-f="40">Low Carb</button>
+            </div>
+          </div>
+          <div class="macro-sliders">
+            <div class="macro-slider-group">
+              <label>Protein <span id="macro-p-pct">30%</span></label>
+              <input type="range" id="macro-p" min="5" max="90" value="30">
+              <span class="macro-grams" id="macro-p-g">— g</span>
+            </div>
+            <div class="macro-slider-group">
+              <label>Carbs <span id="macro-c-pct">40%</span></label>
+              <input type="range" id="macro-c" min="5" max="90" value="40">
+              <span class="macro-grams" id="macro-c-g">— g</span>
+            </div>
+            <div class="macro-slider-group">
+              <label>Fat <span id="macro-f-pct">30%</span></label>
+              <input type="range" id="macro-f" min="5" max="90" value="30">
+              <span class="macro-grams" id="macro-f-g">— g</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Workout Logger -->
+      <section class="card" id="workout-section">
+        <h2>Workout</h2>
+        <div class="exercise-header">
+          <span>Exercise</span>
+          <span>Sets</span>
+          <span>Reps</span>
+          <span>Weight</span>
+          <span>Volume</span>
+          <span></span>
+        </div>
+        <div id="exercise-list"></div>
+        <button id="add-exercise" class="btn-primary btn-full btn-center">Add Exercise</button>
+        <div class="volume-card">
+          <span class="volume-label">Total Volume</span>
+          <span class="volume-value" id="workout-volume">—</span>
+        </div>
+      </section>
+
+      <!-- 3. Water Tracker -->
+      <section class="card" id="water-section">
+        <h2>Water</h2>
+        <div class="cups-grid" id="cups-grid"></div>
+        <div class="water-info">
+          <span id="water-display-text" class="water-display-text">0 ml / 2450 ml</span>
+          <div class="progress-track water-track">
+            <div class="progress-fill" id="water-progress"></div>
+          </div>
+        </div>
+        <button id="reset-water" class="btn-reset">Reset</button>
+        <div style="display:none;">
+          <span id="water-ml"></span>
+          <span id="water-percent"></span>
+        </div>
+      </section>
+
+      <!-- 4. Monthly Calendar -->
+      <section class="card wide" id="calendar-section">
+        <h2>Monthly Log</h2>
+        <div class="calendar-header">
+          <button id="prev-month" class="btn-secondary" aria-label="Previous month">&lt;</button>
+          <span id="calendar-month-label" class="calendar-month-label"></span>
+          <button id="next-month" class="btn-secondary" aria-label="Next month">&gt;</button>
+        </div>
+        <div class="calendar-weekdays">
+          <div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div>
+        </div>
+        <div class="calendar-grid" id="calendar-grid"></div>
+      </section>
+
+      <!-- 5. Results Dashboard -->
+      <section class="card wide" id="results-section">
+        <h2>Results</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Target Calories</div>
+            <div class="stat-value" id="stat-target-calories">—</div>
+            <div class="progress-track"><div class="progress-fill" id="progress-target"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">TDEE</div>
+            <div class="stat-value" id="stat-tdee">—</div>
+            <div class="progress-track"><div class="progress-fill" id="progress-tdee"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Training Volume</div>
+            <div class="stat-value" id="stat-volume">—</div>
+            <div class="progress-track"><div class="progress-fill" id="progress-volume"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Water %</div>
+            <div class="stat-value" id="stat-water">—</div>
+            <div class="progress-track"><div class="progress-fill" id="progress-water"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Protein Target</div>
+            <div class="stat-value" id="stat-protein">—</div>
+            <div class="progress-track"><div class="progress-fill" id="progress-protein"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Sleep</div>
+            <div class="stat-value" id="stat-sleep">—</div>
+            <div class="progress-track"><div class="progress-fill" id="progress-sleep"></div></div>
+          </div>
+        </div>
+        <div class="charts-row">
+          <div class="chart-container">
+            <canvas id="calories-chart"></canvas>
+          </div>
+          <div class="chart-container">
+            <canvas id="water-chart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. History -->
+      <section class="card wide" id="history-section">
+        <h2>History</h2>
+        <div class="streak-badge">
+          <span class="streak-icon">🔥</span>
+          <span class="streak-number" id="streak-count">0</span>
+          <span class="streak-label">day streak</span>
+        </div>
+        <div class="charts-row history-charts">
+          <div class="chart-container">
+            <canvas id="history-calories-chart"></canvas>
+          </div>
+          <div class="chart-container">
+            <canvas id="history-volume-chart"></canvas>
+          </div>
+        </div>
+        <div class="history-days" id="history-days"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script src="storage.js"></script>
+  <script src="app.js"></script>
+  <script src="charts.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./service-worker.js').catch(function(){});
+    }
+  </script>
+</body>
+</html>
