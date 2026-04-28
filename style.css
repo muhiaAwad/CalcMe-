@@ -1456,3 +1456,126 @@ header h1 {
     flex: 1;
   }
 }
+
+/* ================================
+   MOBILE OVERRIDE — iPhone Fix
+   ================================ */
+@media (max-width: 768px) {
+  /* Force single column - override everything */
+  .main-grid,
+  [class*="grid"],
+  [class*="container"],
+  [class*="layout"],
+  [class*="wrapper"] {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 16px !important;
+  }
+
+  /* All cards full width */
+  [class*="card"],
+  [class*="section"],
+  [class*="panel"] {
+    width: 100% !important;
+    min-width: unset !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 16px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* No horizontal overflow */
+  body, html {
+    overflow-x: hidden !important;
+    width: 100% !important;
+  }
+
+  /* Inputs prevent iOS zoom */
+  input, select, textarea {
+    font-size: 16px !important;
+    height: 48px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    -webkit-appearance: none !important;
+  }
+
+  /* Buttons full width */
+  button {
+    width: 100% !important;
+    min-height: 48px !important;
+    font-size: 16px !important;
+    -webkit-tap-highlight-color: transparent !important;
+    touch-action: manipulation !important;
+  }
+
+  /* Workout exercise rows: stack as cards */
+  [class*="exercise-row"],
+  [class*="exercise_row"],
+  [class*="workout-row"] {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    padding: 12px !important;
+    background: rgba(255,255,255,0.05) !important;
+    border-radius: 8px !important;
+    margin-bottom: 8px !important;
+  }
+
+  /* Workout inputs row: sets/reps/weight in one row */
+  [class*="exercise-row"] input,
+  [class*="exercise-row"] select {
+    width: auto !important;
+    flex: 1 !important;
+  }
+
+  /* Typography */
+  h1, h2, [class*="title"] { font-size: 20px !important; }
+  [class*="stat-number"], [class*="result-number"] { font-size: 24px !important; }
+  [class*="stat-label"], [class*="result-label"] { font-size: 11px !important; }
+
+  /* Charts */
+  canvas {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
+  /* Week tabs wrap */
+  [class*="week-tabs"],
+  [class*="tabs"] {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+
+  [class*="week-tab"],
+  [class*="tab"] {
+    flex: 1 1 calc(33% - 6px) !important;
+    min-width: 60px !important;
+    font-size: 13px !important;
+    padding: 8px 4px !important;
+  }
+
+  /* Progressive overload table scroll */
+  [class*="overload"],
+  [class*="progress-table"],
+  table {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    display: block !important;
+  }
+
+  /* Water cups */
+  [class*="cups"],
+  [class*="water-grid"] {
+    display: grid !important;
+    grid-template-columns: repeat(5, 1fr) !important;
+    gap: 6px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Fix any remaining side-by-side elements */
+  * {
+    max-width: 100vw !important;
+  }
+}
