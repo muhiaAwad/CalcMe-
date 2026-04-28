@@ -1,6 +1,7 @@
 /* global loadData, saveData, loadDataByDate, loadHistory, getDefaultData, mergeDefaults, flushSave, loadAllData, saveHistoryEntry */
 
 let appData = getDefaultData();
+window.appData = appData;
 
 const els = {
   weight: document.getElementById('weight'),
@@ -112,12 +113,14 @@ async function init() {
         appData = getDefaultData();
       }
     }
+    window.appData = appData;
     appData.date = lastDate;
     const [y, m, d] = lastDate.split('-').map(Number);
     currentCalendarDate = new Date(y, m - 1, d);
   } else {
     appData = await loadData();
   }
+  window.appData = appData;
   populateInputs();
   renderExercises();
   renderCups();
@@ -131,6 +134,9 @@ async function init() {
   renderHistory();
   renderCalendar();
   updateDateDisplay();
+  if (typeof initOverload === 'function') initOverload();
+  if (typeof initWeekly === 'function') initWeekly();
+  if (typeof initSchedule === 'function') initSchedule();
 }
 
 function populateInputs() {
@@ -602,9 +608,11 @@ async function loadDay(dateStr) {
     appData = getDefaultData();
     appData.date = dateStr;
   }
+  window.appData = appData;
   populateInputs();
   renderExercises();
   renderCups();
+  if (typeof scheduleApplyDay === 'function') scheduleApplyDay(dateStr);
   updateProfileResults();
   updateMacros();
   updateWorkoutResult();
@@ -614,6 +622,7 @@ async function loadDay(dateStr) {
   renderHistory();
   renderCalendar();
   updateDateDisplay();
+  if (typeof renderScheduleUI === 'function') renderScheduleUI();
 }
 
 function calculateTDEEForDay(day) {

@@ -2,13 +2,44 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
   <title>CalcMe</title>
   <meta name="theme-color" content="#0f172a">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    #overload-section { --section-accent: #f59e0b; }
+    .overload-loading, .overload-empty { color: var(--text-secondary); text-align: center; padding: 2rem 0; }
+    .overload-table-wrap { overflow-x: auto; }
+    .overload-table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+    .overload-table th { text-align: left; padding: 0.75rem; color: var(--text-secondary); font-weight: 600; border-bottom: 1px solid var(--border); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; }
+    .overload-table td { padding: 0.75rem; border-bottom: 1px solid var(--border); }
+    .overload-table tbody tr:nth-child(odd) { background: rgba(255,255,255,0.03); }
+    [data-theme="light"] .overload-table tbody tr:nth-child(odd) { background: rgba(0,0,0,0.02); }
+    .td-exercise { font-weight: 600; }
+    .td-change { font-weight: 700; }
+    .change-up { color: #10b981; }
+    .change-down { color: #ef4444; }
+    .status-badge { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .status-progressed { background: rgba(16,185,129,0.15); color: #10b981; }
+    .status-maintained { background: rgba(245,158,11,0.15); color: #f59e0b; }
+    .status-regressed { background: rgba(239,68,68,0.15); color: #ef4444; }
+    .status-new { background: rgba(99,102,241,0.15); color: #6366f1; }
+    .overload-recommendations { margin-top: 1.5rem; }
+    .overload-recommendations h3 { font-size: 1.125rem; margin-bottom: 1rem; color: var(--text); }
+    .rec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+    .rec-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-input); padding: 1rem; }
+    .rec-title { font-weight: 700; margin-bottom: 0.75rem; color: var(--section-accent, var(--accent)); }
+    .rec-options { display: flex; flex-direction: column; gap: 0.5rem; }
+    .rec-option { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem 0.75rem; }
+    .rec-option-label { font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 0.25rem; }
+    .rec-option-value { font-size: 0.875rem; font-weight: 600; color: var(--text); }
+    .rec-option-vol { font-size: 0.75rem; color: var(--text-dim); margin-top: 0.15rem; }
+    .rec-body { color: var(--text-secondary); font-size: 0.875rem; }
+
+  </style>
 </head>
 <body>
   <div class="container">
@@ -115,6 +146,7 @@
       <!-- 2. Workout Logger -->
       <section class="card" id="workout-section">
         <h2>Workout</h2>
+        <div id="schedule-ui"></div>
         <div class="exercise-header">
           <span>Exercise</span>
           <span>Sets</span>
@@ -156,10 +188,12 @@
           <span id="calendar-month-label" class="calendar-month-label"></span>
           <button id="next-month" class="btn-secondary" aria-label="Next month">&gt;</button>
         </div>
-        <div class="calendar-weekdays">
-          <div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div>
+        <div class="week-tabs" id="week-tabs"></div>
+        <div class="calendar-weekdays" id="calendar-weekdays">
+          <div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div><div>Su</div>
         </div>
         <div class="calendar-grid" id="calendar-grid"></div>
+        <div id="weekly-summary"></div>
       </section>
 
       <!-- 5. Results Dashboard -->
@@ -225,6 +259,14 @@
         </div>
         <div class="history-days" id="history-days"></div>
       </section>
+
+      <!-- 7. Progressive Overload -->
+      <section class="card wide" id="overload-section">
+        <h2>Progressive Overload</h2>
+        <div id="overload-content">
+          <p class="overload-loading">Loading…</p>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -232,6 +274,9 @@
   <script src="supabase.js"></script>
   <script src="storage.js"></script>
   <script src="app.js"></script>
+  <script src="overload.js"></script>
+  <script src="weekly.js"></script>
+  <script src="schedule.js"></script>
   <script src="charts.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
